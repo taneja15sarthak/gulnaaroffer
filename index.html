@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spin the wheel with The Gulnaar</title>
+<meta name="claude:search" content="A prize wheel for The Gulnaar, an Indian ethnic wear label, for New Year and its first anniversary. Visitors enter an Instagram username, spin once and get a discount ticket with a code to screenshot and send. Cream linen, deep rose red and gold, with falling petals. Also known as spin to win or a lucky draw.">
+<meta name="description" content="Spin once for a discount on made-to-order outfits, festive wear and trousseau pieces.">
+<link rel="icon" href="bloom.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Mukta:wght@400;600&display=swap">
+<style>
+:root{--cream:#fdefdf;--ink:#5a211c;--rose:#8a3b31;--deep:#5c1a18;--gold:#c99a45;--pale:#ffdf9e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cream) url(linen.jpg);color:var(--ink);font:17px/1.55 Mukta,system-ui,sans-serif;overflow-x:clip;color-scheme:light}
+h1,h2,.big{font-family:"Berkshire Swash",Georgia,serif;font-weight:400;line-height:1.08;margin:0;text-wrap:balance}
+p{margin:0}button,input{font:inherit}[hidden]{display:none!important}
+a{color:inherit}:focus-visible{outline:3px solid var(--deep);outline-offset:3px}
+.btn{display:inline-block;min-height:50px;padding:11px 26px;border:0;border-radius:26px;background:var(--rose);color:#fff6ea;font-weight:600;font-size:18px;cursor:pointer;text-decoration:none;text-align:center}
+.btn:hover{background:var(--deep)}.btn:disabled{opacity:.6;cursor:default}
+.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold)}.line:hover{background:#c99a4530}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="petals" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3"></canvas>
+<p id="demo" hidden style="background:var(--deep);color:var(--pale);text-align:center;padding:8px 16px">Preview: spins here are practice only and aren't recorded.</p>
+
+<style>
+#top{position:relative;overflow:hidden}
+.wrap{max-width:1240px;margin:auto;padding:24px clamp(18px,4vw,48px) 64px;display:grid;gap:12px 48px;grid-template:"logo wheel" auto "copy wheel" auto "form wheel" 1fr/minmax(0,5fr) minmax(0,6fr);align-items:start;position:relative}
+#logo{grid-area:logo;height:auto;width:min(380px,82%);margin:8px 0 22px -14px;display:block}
+#copy{grid-area:copy;display:grid;gap:14px}h1{font-size:clamp(36px,4.6vw,58px)}
+form{grid-area:form;margin-top:14px;display:grid;gap:12px;max-width:430px}
+label{font-weight:600}.at{display:flex;align-items:center;margin-top:5px;background:#fffaf3;border:2px solid var(--gold);border-radius:26px;padding-left:18px;font-weight:400}
+.at:focus-within{border-color:var(--rose);box-shadow:0 0 0 3px #8a3b3133}
+.at input{flex:1;border:0;background:none;outline:0;height:48px;padding:0 16px 0 3px;color:var(--ink);font-size:17px}
+#msg{color:#94201b;font-weight:600}.small{font-size:15px}
+#stage{grid-area:wheel;position:relative;width:min(100%,620px);justify-self:center;aspect-ratio:1/1.04}
+#wheel{position:absolute;inset:4% 0 0;width:100%;filter:drop-shadow(0 16px 22px #5c1a1840)}
+#turn{transform-origin:200px 200px}
+#hub{position:absolute;left:50%;top:52%;width:27%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:4px solid var(--gold);background:radial-gradient(#fffaf2,#fbe3c4);padding:0;cursor:pointer;display:grid;place-items:center;box-shadow:0 5px 14px #5c1a1855}
+#hub img{width:88%;height:auto;transition:transform .3s}#hub:hover img{transform:scale(1.07)}
+#pin{position:absolute;left:50%;top:0;width:10%;transform:translateX(-50%);transform-origin:50% 25%}
+.vine{position:absolute;pointer-events:none;opacity:.5;width:300px}
+@media(max-width:820px){.wrap{grid-template:"logo" "copy" "wheel" "form"/minmax(0,1fr);padding-top:12px;padding-bottom:44px;justify-items:center;text-align:center}#logo{margin:0 0 4px;width:min(290px,76%)}form{width:100%;text-align:left;margin-top:6px}form .btn{width:100%}.vine{display:none}#stage{width:min(100%,460px)}}
+</style>
+<main id="top">
+  <div class="wrap">
+    <img id="logo" src="logo.png" width="722" height="316" alt="The Gulnaar">
+    <div id="copy">
+      <h1>We're turning one. Come spin the wheel.</h1>
+      <p>To celebrate New Year and our first anniversary, there's one spin for you, with discounts to win on made-to-order outfits, festive wear and trousseau pieces. Spin and use your prize by 16 January 2027.</p>
+    </div>
+    <div id="stage">
+      <svg id="wheel" viewBox="0 0 400 400" role="img" aria-label="Prize wheel: 5%, 7% or 10% discount, 15% discount when you buy 2 items, free shipping, or better luck next time"><g id="turn"></g><g id="rim"></g></svg>
+      <button id="hub" type="button" aria-label="Spin the wheel"><img src="bloom.png" alt=""></button>
+      <svg id="pin" viewBox="0 0 60 80" aria-hidden="true"><path d="M30 78C20 54 4 42 4 25a26 24 0 0 1 52 0c0 17-16 29-26 53z" fill="#8a3b31" stroke="#f0d5a0" stroke-width="4"/><circle cx="30" cy="25" r="9" fill="#ffdf9e"/></svg>
+    </div>
+    <form id="form" novalidate>
+      <label for="handle">Your Instagram username
+        <span class="at">@<input id="handle" maxlength="80" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="off" placeholder="yourname" aria-describedby="msg note"></span>
+      </label>
+      <p id="msg" role="alert" hidden></p>
+      <button class="btn" id="go">Spin the wheel</button>
+      <button class="btn line" id="again" type="button" hidden>See my result</button>
+      <p class="small" id="note">One spin per person. We save your username and result so we can honour your prize.</p>
+    </form>
+  </div>
+</main>
+
+<style>
+#how{background:var(--deep);color:#fff1de;position:relative;overflow:hidden}
+#how>div{max-width:1240px;margin:auto;padding:56px clamp(18px,4vw,48px);position:relative}
+#how h2{font-size:clamp(32px,4vw,46px);color:var(--pale)}
+#how ol{list-style:none;padding:0;margin:26px 0 34px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 44px}
+#how b{display:block;font:400 25px/1.2 "Berkshire Swash",Georgia,serif;margin-bottom:6px}
+#how .btn{background:var(--pale);color:var(--deep)}#how .btn:hover{background:#fff}
+@media(max-width:820px){#how ol{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="how"><div>
+  <h2>How to use your prize</h2>
+  <ol>
+    <li><b>Spin once</b>Enter the Instagram username you'll message us from.</li>
+    <li><b>Take a screenshot</b>Your ticket shows your prize and a code that's only yours.</li>
+    <li><b>Send it to us</b>Message the screenshot to @thegulnaar_ with the outfit you'd like made.</li>
+  </ol>
+  <a class="btn" href="https://www.instagram.com/thegulnaar_/">See our outfits on Instagram</a>
+</div></section>
+
+<style>
+dialog{border:0;padding:0;background:none;width:min(410px,calc(100vw - 28px));max-height:calc(100dvh - 16px);color:var(--ink);overflow:auto;margin:auto}
+dialog::backdrop{background:#3a0d0ce0}
+#ticket{background:var(--cream) url(linen.jpg);border-radius:20px;padding:22px 24px 20px;text-align:center;position:relative;box-shadow:inset 0 0 0 7px var(--cream),inset 0 0 0 9px var(--gold)}
+#ticket img{width:230px;height:auto;display:block;margin:auto}
+#prize{font-size:43px;color:var(--rose);margin:4px 0 8px}
+#codebox{border:2px dashed var(--gold);border-radius:12px;margin:14px 0;padding:9px;background:#fffaf3}
+#code{font-size:29px;font-weight:600;letter-spacing:.04em;line-height:1.2;display:block}
+#acts{display:grid;gap:9px;margin-top:14px}
+</style>
+<dialog id="result" aria-labelledby="prize"><div id="ticket">
+  <img src="logo.png" alt="The Gulnaar" width="722" height="316">
+  <p id="lead"></p><h2 id="prize" tabindex="-1" style="outline:0"></h2>
+  <div id="codebox"><span class="small">Your code</span><strong id="code"></strong></div>
+  <p id="who" style="font-weight:600;overflow-wrap:anywhere"></p><p id="when" class="small"></p>
+  <p id="till" style="font-weight:600;color:var(--rose);margin-top:4px"></p>
+  <p id="next" style="margin-top:10px"></p>
+  <div id="acts"><a class="btn" href="https://www.instagram.com/thegulnaar_/">Open @thegulnaar_ on Instagram</a><button class="btn line" id="shut">Close</button></div>
+</div></dialog>
+
+<script src="wheel.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), { PRIZES, SLICES, LAST_DAY, ENDS } = GULNAAR, RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const N = SLICES.length, A = 360 / N, pt = (r, d) => { const a = (d - 90) * Math.PI / 180; return `${(200 + r * Math.cos(a)).toFixed(2)} ${(200 + r * Math.sin(a)).toFixed(2)}`; };
+$('turn').innerHTML = SLICES.map((k, i) => { const p = PRIZES[k], [big, ...rest] = p.lines, y = big ? 57 : 38;
+  return `<path d="M200 200L${pt(178, i * A - A / 2)}A178 178 0 0 1 ${pt(178, i * A + A / 2)}Z" fill="${p.fill}" stroke="#d9b169" stroke-width="2"/><g transform="rotate(${i * A} 200 200)" fill="${p.ink}" text-anchor="middle">${big ? `<text x="200" y="${y}" font-size="30" font-family="Berkshire Swash,Georgia,serif">${big}</text>` : ''}${rest.map((t, j) => `<text x="200" y="${y + 19 + j * 16}" font-size="${rest.length > 1 ? 14.5 : 17}" font-weight="600" font-family="Mukta,sans-serif">${t}</text>`).join('')}<path d="M200 96q-6 7 0 15q6-8 0-15" fill="${p.ink}" opacity=".55"/></g>`; }).join('');
+$('rim').innerHTML = `<circle cx="200" cy="200" r="186" fill="none" stroke="#6b1f1c" stroke-width="17"/><circle cx="200" cy="200" r="195" fill="none" stroke="#d3a753" stroke-width="4"/><circle cx="200" cy="200" r="177" fill="none" stroke="#d3a753" stroke-width="3"/>` + Array.from({ length: 40 }, (_, i) => `<circle class="b" cx="${pt(186, i * 9).split(' ')[0]}" cy="${pt(186, i * 9).split(' ')[1]}" r="${i % 2 ? 2.4 : 4}" fill="#ffdf9e"/>`).join('');
+
+/* sound: a soft tick per slice and a small chime */
+let ac; const note = (f, t, v, l) => { if (!ac) return; const o = ac.createOscillator(), g = ac.createGain(), s = ac.currentTime + t; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.001, s + l); o.connect(g).connect(ac.destination); o.start(s); o.stop(s + l); };
+
+/* petals */
+const cv = $('petals'), g = cv.getContext('2d'); let W, H, petals = [];
+const size = () => { const d = Math.min(2, devicePixelRatio); W = innerWidth; H = innerHeight; cv.width = W * d; cv.height = H * d; g.setTransform(d, 0, 0, d, 0, 0); }; addEventListener('resize', size); size();
+const petal = (burst) => ({ x: burst ? W / 2 : Math.random() * W, y: burst ? H * .45 : -20 - Math.random() * H, vx: burst ? (Math.random() - .5) * 15 : 0, vy: burst ? -Math.random() * 13 - 2 : .5 + Math.random() * .7, s: 5 + Math.random() * 6, a: Math.random() * 6, w: Math.random() * 6, c: ['#a83a33', '#c4574a', '#d9a94f', '#8a2a26'][Math.floor(Math.random() * 4)], burst });
+if (!RM) { petals = Array.from({ length: innerWidth < 800 ? 10 : 18 }, () => petal()); let last = 0;
+  (function draw(t) { requestAnimationFrame(draw); const k = Math.min(3, (t - last) / 16.7 || 1); last = t; g.clearRect(0, 0, W, H);
+    petals = petals.filter(p => { if (p.burst) p.vy += .28 * k; p.vx *= .985; p.x += (p.vx + Math.sin(t / 900 + p.w) * .5) * k; p.y += p.vy * k; p.a += .02 * k; if (p.y > H + 20) { if (p.burst) return false; Object.assign(p, petal(), { y: -20 }); }
+      g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.scale(1, .5 + .5 * Math.abs(Math.sin(p.a * 1.4))); g.globalAlpha = p.burst ? .95 : .55; g.fillStyle = p.c; g.beginPath(); g.moveTo(0, -p.s); g.bezierCurveTo(p.s * 1.1, -p.s * .7, p.s * .8, p.s * .8, 0, p.s); g.bezierCurveTo(-p.s * .8, p.s * .8, -p.s * 1.1, -p.s * .7, 0, -p.s); g.fill(); g.restore(); return true; }); })(0); }
+
+/* the spin */
+let angle = 0, busy = false, live = null, saved = null; const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { } } };
+const turnTo = i => new Promise(done => { const from = angle, want = (360 - i * A + (Math.random() - .5) * A * .66), to = from + 360 * 6 + (((want - from) % 360) + 360) % 360, T = RM ? 1 : 6200, t0 = performance.now(); let tick = Math.floor(from / A);
+  (function f(t) { const u = Math.min(1, Math.max(0, (t - t0) / T)), e = 1 - (1 - u) ** 4; angle = from + (to - from) * e; $('turn').setAttribute('transform', `rotate(${angle % 360} 200 200)`); const n = Math.floor(angle / A + .5); if (n !== tick) { tick = n; note(900, 0, .05, .04); if (!RM) $('pin').animate([{ transform: 'translateX(-50%) rotate(-13deg)' }, { transform: 'translateX(-50%)' }], 130); } u < 1 ? requestAnimationFrame(f) : done(); })(t0); });
+function show(r) { const p = PRIZES[r.prize]; $('lead').textContent = r.demo ? 'Practice spin, not a real discount' : p.win ? 'Congratulations, you won' : 'So close'; $('prize').textContent = p.label; $('codebox').hidden = !p.win; $('code').textContent = r.code; $('who').textContent = '@' + r.handle; $('when').textContent = new Date(r.at).toLocaleString('en-IN', { day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit' }); $('till').hidden = !p.win; $('till').textContent = (Date.now() < ENDS ? 'Valid until ' : 'Expired on ') + LAST_DAY; $('next').textContent = p.win ? 'Take a screenshot of this ticket and message it to @thegulnaar_ to use your prize.' : 'Thank you for celebrating with us. Follow @thegulnaar_ for new pieces and the next celebration.'; $('result').showModal(); $('prize').focus(); }
+const say = m => { $('msg').textContent = m; $('msg').hidden = !m; };
+const clean = v => v.trim().toLowerCase().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//, '').replace(/^@/, '').replace(/[/?].*$/, '');
+const status = (async () => { try { const r = await fetch('/api/spin'), j = await r.json().catch(() => ({})); if (r.ok && j.ready) live = true; else if (r.status === 404 || r.status === 503 || !/json/.test(r.headers.get('content-type') || '')) live = false; } catch { live = /(^|\.)vercel\.app$/.test(location.hostname) ? null : false; } $('demo').hidden = live !== false;
+  if (live) try { saved = JSON.parse(store.get('gulnaar-ticket')); if (saved && PRIZES[saved.prize]) $('again').hidden = false; else saved = null; } catch { } })();
+async function spin(e) { e && e.preventDefault(); if (busy) return; say(''); const handle = clean($('handle').value);
+  if (saved) return show(saved);
+  if (!/^[a-z0-9._]{1,30}$/.test(handle)) { say(handle ? 'That doesn\'t look like an Instagram username. Use letters, numbers, dots and underscores.' : 'Enter your Instagram username first.'); $('handle').focus(); return; }
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch { }
+  busy = true; $('go').disabled = $('hub').disabled = true; $('go').textContent = 'Spinning';
+  try { await status; let r;
+    if (live === false) { const slice = Math.floor(Math.random() * N); r = { slice, prize: SLICES[slice], handle, code: 'PRACTICE', at: Date.now(), demo: true }; }
+    else { let device = store.get('gulnaar-device'); if (!device) { device = Array.from(crypto.getRandomValues(new Uint8Array(16)), x => x.toString(16).padStart(2, '0')).join(''); store.set('gulnaar-device', device); }
+      const q = await fetch('/api/spin', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ handle, device }) }); if (!q.ok) { say(q.status === 410 ? 'This celebration ended on ' + LAST_DAY + '. Follow @thegulnaar_ for the next one.' : q.status === 409 ? 'This username has already had its spin. If that wasn\'t you, message @thegulnaar_.' : q.status === 429 ? 'Lots of people are spinning right now. Try again in a few minutes.' : 'The wheel didn\'t start, so your spin isn\'t used. Try again.'); return; } r = await q.json(); saved = r; store.set('gulnaar-ticket', JSON.stringify(r)); $('again').hidden = false; }
+    if (innerWidth <= 820) $('stage').scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' });
+    if (!r.again) { await turnTo(r.slice); if (PRIZES[r.prize].win) { [523, 659, 784, 1047].forEach((f, i) => note(f, i * .12, .12, .7)); if (!RM) petals.push(...Array.from({ length: 90 }, () => petal(true))); } await new Promise(z => setTimeout(z, 700)); }
+    show(r);
+  } catch { say('We couldn\'t reach the wheel. Check your connection and try again. You won\'t lose your spin.'); } finally { busy = false; $('go').disabled = $('hub').disabled = false; $('go').textContent = 'Spin the wheel'; } }
+$('form').addEventListener('submit', spin); $('hub').onclick = () => spin(); $('again').onclick = () => show(saved); $('shut').onclick = () => $('result').close();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i);if(h){$('handle').addEventListener('input',()=>h.snapshot(()=>({v:$('handle').value})));h.ready(d=>{if(d?.v&&!$('handle').value)$('handle').value=d.v})}</script>
+</body>
+</html>

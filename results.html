@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Spin results</title>
+<meta name="claude:search" content="Private results page for a prize wheel. The owner enters a passcode to see who spun, what they won, their code, and to mark discounts as used.">
+<meta name="robots" content="noindex">
+<link rel="icon" href="bloom.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Berkshire+Swash&family=Mukta:wght@400;600&display=swap">
+<style>
+:root{--ink:#5a211c;--rose:#8a3b31;--gold:#c99a45}*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:#fdefdf url(linen.jpg);color:var(--ink);font:17px/1.5 Mukta,system-ui,sans-serif;color-scheme:light}
+main{max-width:1100px;margin:auto;padding:20px clamp(16px,4vw,40px) 60px}h1{font:400 clamp(32px,4vw,44px)/1.1 "Berkshire Swash",Georgia,serif;margin:10px 0 18px}
+button,input{font:inherit;min-height:46px;border-radius:23px;padding:8px 20px}input{width:100%;max-width:420px;border:2px solid var(--gold);background:#fffaf3;color:var(--ink);font-size:17px}
+button{border:0;background:var(--rose);color:#fff6ea;font-weight:600;cursor:pointer}.line{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--gold)}:focus-visible{outline:3px solid #5c1a18;outline-offset:2px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}.row input{flex:1 1 240px}
+#sum{display:flex;flex-wrap:wrap;gap:8px 34px;margin:0 0 20px;padding:0;list-style:none}#sum b{display:block;font:400 34px/1.1 "Berkshire Swash",Georgia,serif;color:var(--rose)}
+table{width:100%;border-collapse:collapse;background:#fffaf3}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid #e5c998;vertical-align:middle;overflow-wrap:anywhere}th{background:#5c1a18;color:#ffdf9e}
+td button{min-height:40px;padding:5px 14px;margin:2px;font-size:15px}.used td{color:#8b6a5c}
+@media(max-width:760px){thead{display:none}tr{display:block;padding:10px 4px;border-bottom:2px solid var(--gold)}td{display:flex;gap:10px;border:0;padding:3px 10px}td::before{content:attr(data-l);width:94px;flex:none;font-weight:600}}
+</style>
+</head>
+<body><main>
+<img src="logo.png" alt="The Gulnaar" width="260" height="114">
+<h1>Spin results</h1>
+<p id="last"></p>
+<form id="login"><label for="key">Passcode</label><div class="row"><input id="key" type="password" autocomplete="current-password"><button>Show results</button></div></form>
+<p id="msg" role="alert"></p>
+<div id="app" hidden>
+  <ul id="sum"></ul>
+  <label for="find">Check a screenshot</label>
+  <div class="row"><input id="find" placeholder="Type the code or username"><button id="fresh" class="line">Refresh</button><button id="copy" class="line">Copy list for Sheets</button></div>
+  <table><thead><tr><th>Username</th><th>Result</th><th>Code</th><th>When</th><th>Prize status</th></tr></thead><tbody id="list"></tbody></table>
+  <p id="none" hidden></p>
+</div></main>
+<script src="wheel.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), { PRIZES, LAST_DAY, ENDS } = GULNAAR; $('last').textContent = Date.now() < ENDS ? `Prizes can be used until ${LAST_DAY}.` : `Prizes expired on ${LAST_DAY}.`; let key = '', spins = [], sample = false, sure = '';
+const el = (t, x, c) => { const e = document.createElement(t); if (x !== undefined) e.textContent = x; if (c) e.className = c; return e; }, day = t => new Date(t).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+async function call(body) {
+  if (sample) { if (body.action === 'delete') spins = spins.filter(s => s.handle !== body.handle); else spins.find(s => s.handle === body.handle).used = body.used ? Date.now() : 0; return draw(); }
+  const r = await fetch('/api/spin', { method: body ? 'POST' : 'GET', headers: { 'x-owner-key': encodeURIComponent(key), 'content-type': 'application/json' }, body: body && JSON.stringify(body) });
+  if (r.status === 401) throw Error('That passcode isn\'t right.'); if (r.status === 429) throw Error('Too many tries. Wait 10 minutes.'); if (r.status === 503) throw Error('The database or passcode isn\'t connected in Vercel yet.'); if (!r.ok) throw Error('The results didn\'t load. Try again.');
+  spins = (await r.json()).spins; draw();
+}
+const run = async b => { try { $('msg').textContent = ''; await call(b); return true; } catch (e) { $('msg').textContent = e.message; } };
+function draw() {
+  $('app').hidden = false; $('login').hidden = true;
+  $('sum').replaceChildren(...[['Spins', spins.length], ...Object.entries(PRIZES).map(([k, p]) => [p.label, spins.filter(s => s.prize === k).length]), ['Used', spins.filter(s => s.used).length]].map(([l, n]) => { const li = el('li'); li.append(el('b', n), l); return li; }));
+  const q = $('find').value.trim().toLowerCase().replace(/^@/, ''), rows = spins.filter(s => !q || s.handle.includes(q) || s.code.toLowerCase().includes(q));
+  $('list').replaceChildren(...rows.map(s => { const tr = el('tr', undefined, s.used ? 'used' : ''), add = (l, c) => { const d = el('td'); d.dataset.l = l; d.append(c); tr.append(d); }; add('Username', '@' + s.handle); add('Result', s.label); add('Code', s.code || 'None'); add('When', day(s.at));
+    const box = el('div'); if (s.code) { const u = el('button', s.used ? 'Used, undo' : 'Mark as used', s.used ? 'line' : ''); u.onclick = () => run({ action: 'used', handle: s.handle, used: !s.used }); box.append(u); } const d = el('button', sure === s.handle ? 'Delete for good?' : 'Delete', 'line'); d.onclick = () => { if (sure !== s.handle) { sure = s.handle; return draw(); } sure = ''; run({ action: 'delete', handle: s.handle }); }; box.append(d); add('Status', box); return tr; }));
+  $('none').hidden = rows.length > 0; $('none').textContent = q ? 'No spin matches that. The screenshot may not be genuine, so check the spelling first.' : 'No one has spun yet.';
+}
+$('login').onsubmit = async e => { e.preventDefault(); key = $('key').value; if (await run()) $('key').value = ''; };
+$('find').oninput = draw; $('fresh').onclick = () => sample ? draw() : run();
+$('copy').onclick = async e => { const t = [['Username', 'Result', 'Code', 'Date', 'Used'], ...spins.map(s => ['@' + s.handle, s.label, s.code, new Date(s.at).toLocaleString('en-IN'), s.used ? 'Yes' : 'No'])].map(r => r.join('\t')).join('\n'); try { await navigator.clipboard.writeText(t); e.target.textContent = 'Copied'; } catch { e.target.textContent = 'Copy blocked'; } setTimeout(() => { e.target.textContent = 'Copy list for Sheets'; }, 2000); };
+fetch('/api/spin').then(r => { if (r.status === 404) throw 0; }).catch(() => { sample = true; $('msg').textContent = 'Preview with made-up people. Real spins show here once the site is on Vercel.'; const n = Date.now(); spins = [['sample.anika', 'five', 'GUL-K7M2QX'], ['sample_riya', 'fifteen', 'GUL-9TWB4H'], ['sample.meher', 'luck', ''], ['sample_tara', 'seven', 'GUL-RD63NP']].map(([handle, prize, code], i) => ({ handle, prize, label: PRIZES[prize].label, code, at: n - i * 47e5, used: i === 3 ? n : 0 })); draw(); });
+}
+</script>
+</body></html>
