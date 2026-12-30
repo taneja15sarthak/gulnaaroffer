@@ -3,7 +3,7 @@
 ## Put it online (same as the Christmas site)
 1. Upload everything here to a new GitHub repository (index.html and the api folder at the top level).
 2. In Vercel: Add New > Project > Import. Under Environment Variables add `OWNER_KEY` with a passcode. Deploy.
-3. In Storage, connect an Upstash Redis database to this project. The one from the Christmas site can be shared; the records don't mix.
+3. In Storage, connect a free Redis database to this project. Both "Redis" and "Upstash for Redis" work.
 4. Deployments > ... > Redeploy.
 
 - Customers: `your-site.vercel.app`
